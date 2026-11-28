@@ -1,0 +1,69 @@
+<section class="appearance-page">
+    <header class="appearance-heading">
+        <div>
+            <div class="appearance-eyebrow">PERSONALIZE WORKSPACE</div>
+            <h1>Appearance &amp; Theme</h1>
+            <p>Choose how EquityLens looks across your market workspace.</p>
+        </div>
+        <button class="btn btn--outline" type="button" ng-click="$ctrl.restoreDefaults()" ng-disabled="$ctrl.saving">Restore Defaults</button>
+    </header>
+
+    <div class="appearance-grid">
+        <section class="card appearance-controls" aria-labelledby="theme-mode-title">
+            <div class="appearance-section-title">
+                <h2 id="theme-mode-title">Theme mode</h2>
+                <span>Changes apply immediately</span>
+            </div>
+            <div class="theme-options" role="group" aria-label="Theme mode">
+                <button type="button" class="theme-option" ng-repeat="option in $ctrl.themeOptions"
+                        ng-class="{ 'theme-option--selected': $ctrl.preferences.themeMode === option.value }"
+                        ng-attr-aria-pressed="{{ $ctrl.preferences.themeMode === option.value }}"
+                        ng-click="$ctrl.selectMode(option.value)">
+                    <span class="theme-option__icon" ng-if="option.value === 'dark'">◐</span>
+                    <span class="theme-option__icon" ng-if="option.value === 'black'">●</span>
+                    <span class="theme-option__icon" ng-if="option.value === 'light'">☼</span>
+                    <span class="theme-option__icon" ng-if="option.value === 'system'">◑</span>
+                    <strong>{{ option.label }}</strong>
+                    <small>{{ option.detail }}</small>
+                </button>
+            </div>
+
+            <div class="appearance-section-title appearance-section-title--accent">
+                <h2>Accent color</h2>
+                <span>{{ $ctrl.accentLabel() }}</span>
+            </div>
+            <div class="accent-options" role="group" aria-label="Accent color">
+                <button type="button" class="accent-option" ng-repeat="option in $ctrl.accentOptions"
+                        ng-class="{ 'accent-option--selected': $ctrl.preferences.accentColor === option.value }"
+                        ng-attr-aria-label="{{ option.label }}" ng-attr-aria-pressed="{{ $ctrl.preferences.accentColor === option.value }}"
+                        ng-click="$ctrl.selectAccent(option.value)">
+                    <span class="accent-option__swatch" ng-style="{ 'background-color': option.color }"></span><span>{{ option.label }}</span>
+                </button>
+            </div>
+            <p class="appearance-message" ng-if="$ctrl.message" ng-class="'appearance-message--' + $ctrl.messageType" role="status">{{ $ctrl.message }}</p>
+            <p class="appearance-saving" ng-if="$ctrl.saving">Saving appearance…</p>
+        </section>
+
+        <section class="card appearance-preview" aria-labelledby="preview-title">
+            <div class="appearance-section-title">
+                <h2 id="preview-title">Live preview</h2>
+                <span>Preview updates as you choose</span>
+            </div>
+            <article class="preview-market-card">
+                <div class="preview-market-card__top"><span class="preview-symbol">AAPL</span><span class="badge badge--accent">NASDAQ</span></div>
+                <p class="preview-company">Apple Inc.</p>
+                <div class="preview-price-row"><strong>$214.50</strong><span class="text-positive">+2.10 (0.99%)</span></div>
+                <svg class="preview-chart" viewBox="0 0 420 72" role="img" aria-label="Sample rising stock chart">
+                    <path class="preview-chart__grid" d="M0 18H420 M0 42H420 M0 66H420"></path>
+                    <path class="preview-chart__line" d="M0 58 C24 55 28 42 52 45 S86 52 105 37 S144 43 165 30 S197 36 220 26 S252 33 273 19 S309 31 331 18 S365 24 386 10 S406 17 420 7"></path>
+                </svg>
+                <div class="preview-card-footer"><span>Market snapshot</span><a href="#/explorer">View analytics →</a></div>
+            </article>
+            <div class="preview-controls">
+                <button type="button" class="btn btn--primary">Primary button</button>
+                <div class="preview-movements"><span class="text-positive">▲ +1.42%</span><span class="text-negative">▼ −0.86%</span></div>
+            </div>
+            <div class="preview-accent-note"><span class="preview-accent-dot"></span>Selected accent: {{ $ctrl.accentLabel() }}</div>
+        </section>
+    </div>
+</section>

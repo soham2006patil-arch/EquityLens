@@ -1,0 +1,119 @@
+<div class="watchlist-view">
+    <div class="watchlist-view__header flex-between">
+        <div>
+            <h2 class="section-title">Personal Watchlist</h2>
+            <p class="section-subtitle">Surveillance of tracked international instruments with live pricing</p>
+        </div>
+
+        <div class="watchlist-controls">
+            <span class="text-secondary text-xs mr-2">Group By:</span>
+            <div class="filter-tabs">
+                <button class="filter-tab"
+                        ng-class="{ 'filter-tab--active': $ctrl.groupBy === 'none' }"
+                        ng-click="$ctrl.groupBy = 'none'">
+                    Flat List
+                </button>
+                <button class="filter-tab"
+                        ng-class="{ 'filter-tab--active': $ctrl.groupBy === 'exchange' }"
+                        ng-click="$ctrl.groupBy = 'exchange'">
+                    By Exchange
+                </button>
+                <button class="filter-tab"
+                        ng-class="{ 'filter-tab--active': $ctrl.groupBy === 'country' }"
+                        ng-click="$ctrl.groupBy = 'country'">
+                    By Country
+                </button>
+            </div>
+            <a href="#/explorer" class="btn btn--primary btn--sm ml-4">+ Discover More</a>
+        </div>
+    </div>
+
+    <!-- Storage Notice Alert Banner -->
+    <div class="alert alert--info mb-4">
+        <span class="alert__icon">ℹ️</span>
+        <div class="alert__text">
+            <strong>Development Environment Notice:</strong> Watchlist records are temporarily preserved in browser local storage.
+            No SQL database (PostgreSQL/MySQL/MongoDB) is configured in this project stage. Interfaces are architected for database integration in a later release.
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="card p-12 text-center" ng-if="$ctrl.watchlist.length === 0">
+        <span class="text-4xl"><span class="el-icon el-icon--watchlist" aria-hidden="true"></span></span>
+        <h3 class="text-lg font-bold text-heading mt-3">Your Watchlist is Empty</h3>
+        <p class="text-secondary mt-1 max-w-md mx-auto">
+            Discover global securities from the Stock Explorer or Market Dashboard and save them to monitor prices and analyze fundamentals.
+        </p>
+        <a href="#/explorer" class="btn btn--primary mt-4">Browse Global Equities →</a>
+    </div>
+
+    <!-- Grouped Tables View -->
+    <div ng-if="$ctrl.watchlist.length > 0">
+        <div class="card mb-4" ng-repeat="(groupName, items) in $ctrl.getGroupedItems()">
+            <div class="card__header flex-between" ng-if="$ctrl.groupBy !== 'none'">
+                <div class="card__header-title">
+                    <span class="card__icon"><span class="el-icon el-icon--globe" aria-hidden="true"></span></span>
+                    <h3 class="card__title">{{ groupName }}</h3>
+                </div>
+                <span class="badge badge--subtle">{{ items.length }} tracked</span>
+            </div>
+
+            <div class="card__body p-0">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Ticker</th>
+                            <th>Company Name</th>
+                            <th>Exchange</th>
+                            <th>Country</th>
+                            <th class="text-right">Latest Price</th>
+                            <th class="text-right">Change</th>
+                            <th class="text-right">Day %</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="item in items track by item.symbol" class="clickable-row" ng-click="$ctrl.viewStock(item.symbol)">
+                            <td class="font-mono font-bold text-accent">{{ item.symbol }}</td>
+                            <td>{{ item.name }}</td>
+                            <td><span class="badge">{{ item.exchange }}</span></td>
+                            <td class="text-secondary">{{ item.country }}</td>
+
+                            <!-- Price columns from quotes -->
+                            <td class="text-right font-mono font-bold">
+                                <span ng-if="$ctrl.quotes[item.symbol]">
+                                    {{ item.currency }} {{ ($ctrl.quotes[item.symbol]['05. price'] || $ctrl.quotes[item.symbol].price) | number:2 }}
+                                </span>
+                                <span class="text-muted" ng-if="!$ctrl.quotes[item.symbol]">...</span>
+                            </td>
+
+                            <td class="text-right font-mono"
+                                ng-class="{ 'text-positive': $ctrl.isPositive($ctrl.quotes[item.symbol]['09. change'] || $ctrl.quotes[item.symbol].change), 'text-negative': !$ctrl.isPositive($ctrl.quotes[item.symbol]['09. change'] || $ctrl.quotes[item.symbol].change) }">
+                                <span ng-if="$ctrl.quotes[item.symbol]">
+                                    <span ng-if="$ctrl.isPositive($ctrl.quotes[item.symbol]['09. change'] || $ctrl.quotes[item.symbol].change)">+</span>
+                                    {{ ($ctrl.quotes[item.symbol]['09. change'] || $ctrl.quotes[item.symbol].change) }}
+                                </span>
+                                <span class="text-muted" ng-if="!$ctrl.quotes[item.symbol]">...</span>
+                            </td>
+
+                            <td class="text-right font-mono font-bold"
+                                ng-class="{ 'text-positive': $ctrl.isPositive($ctrl.quotes[item.symbol]['10. change percent'] || $ctrl.quotes[item.symbol].changePercent), 'text-negative': !$ctrl.isPositive($ctrl.quotes[item.symbol]['10. change percent'] || $ctrl.quotes[item.symbol].changePercent) }">
+                                <span ng-if="$ctrl.quotes[item.symbol]">
+                                    {{ ($ctrl.quotes[item.symbol]['10. change percent'] || $ctrl.quotes[item.symbol].changePercent) }}
+                                </span>
+                                <span class="text-muted" ng-if="!$ctrl.quotes[item.symbol]">...</span>
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="text-right" ng-click="$event.stopPropagation()">
+                                <a href="#/compare?s1={{ item.symbol }}" class="btn btn--ghost btn--xs mr-1" title="Compare this stock"><span class="el-icon el-icon--compare" aria-hidden="true"></span></a>
+                                <button class="btn btn--outline btn--xs mr-1" ng-click="$ctrl.viewStock(item.symbol)">Analyze</button>
+                                <button class="btn btn--ghost btn--xs text-negative" ng-click="$ctrl.remove(item.symbol)" title="Remove from watchlist"><span class="el-icon el-icon--close" aria-hidden="true"></span></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

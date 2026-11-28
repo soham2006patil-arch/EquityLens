@@ -1,0 +1,54 @@
+<section class="settings-page">
+    <header class="settings-heading">
+        <div>
+            <div class="appearance-eyebrow">WORKSPACE CONFIGURATION</div>
+            <h1>Settings &amp; Preferences</h1>
+            <p>Choose your defaults for markets, charts, and notification display.</p>
+        </div>
+        <div class="settings-actions">
+            <button class="btn btn--outline" type="button" ng-click="$ctrl.reset()" ng-disabled="$ctrl.saving">Reset to Defaults</button>
+            <button class="btn btn--primary" type="button" ng-click="$ctrl.save()" ng-disabled="$ctrl.saving || $ctrl.loading">
+                {{ $ctrl.saving ? 'Saving…' : 'Save Changes' }}
+            </button>
+        </div>
+    </header>
+
+    <div class="card settings-loading" ng-if="$ctrl.loading" role="status"><span class="spinner"></span> Loading your preferences…</div>
+
+    <div class="settings-sections" ng-class="{ 'settings-sections--loading': $ctrl.loading }">
+        <section class="card settings-section" aria-labelledby="settings-general-title">
+            <header class="settings-section__header"><span class="settings-section__icon"><span class="el-icon el-icon--globe" aria-hidden="true"></span></span><div><h2 id="settings-general-title">General Preferences</h2><p>Set your landing page, market, currency, and timezone.</p></div></header>
+            <div class="settings-form-grid">
+                <label class="settings-field"><span>Default landing page</span><select ng-model="$ctrl.settings.defaultLandingPage" ng-options="item.value as item.label for item in $ctrl.landings"></select><small>Used after you sign in.</small></label>
+                <label class="settings-field"><span>Preferred market</span><select ng-model="$ctrl.settings.preferredMarket" ng-options="item.value as item.label for item in $ctrl.markets"></select><small>Available as a suggested explorer filter; global results remain visible until you apply it.</small></label>
+                <label class="settings-field"><span>Preferred currency</span><select ng-model="$ctrl.settings.preferredCurrency" ng-options="currency for currency in $ctrl.currencies"></select><small>Market prices continue to show the instrument’s native currency unless conversion is available.</small></label>
+                <label class="settings-field"><span>Timezone</span><select ng-model="$ctrl.settings.timezone" ng-options="zone for zone in $ctrl.timezones"></select><small>Used to display applicable timestamps.</small></label>
+            </div>
+        </section>
+
+        <section class="card settings-section" aria-labelledby="settings-chart-title">
+            <header class="settings-section__header"><span class="settings-section__icon"><span class="el-icon el-icon--technical" aria-hidden="true"></span></span><div><h2 id="settings-chart-title">Chart Preferences</h2><p>Choose defaults for stock charts and technical analysis.</p></div></header>
+            <div class="settings-form-grid">
+                <label class="settings-field"><span>Default chart type</span><select ng-model="$ctrl.settings.defaultChartType" ng-options="item.value as item.label for item in $ctrl.chartTypes"></select></label>
+                <label class="settings-field"><span>Default historical range</span><select ng-model="$ctrl.settings.defaultTimeRange" ng-options="item.value as item.label for item in $ctrl.timeRanges"></select></label>
+            </div>
+            <div class="settings-toggle-grid">
+                <label class="settings-toggle"><span><strong>Trading volume</strong><small>Show volume bars beneath the price chart.</small></span><input type="checkbox" ng-model="$ctrl.settings.showVolume" aria-label="Show trading volume"></label>
+                <label class="settings-toggle"><span><strong>Chart gridlines</strong><small>Show horizontal and vertical chart guides.</small></span><input type="checkbox" ng-model="$ctrl.settings.showGridlines" aria-label="Show chart gridlines"></label>
+            </div>
+            <fieldset class="settings-indicators"><legend>Default technical indicators</legend><label class="settings-check" ng-repeat="item in $ctrl.indicators"><input type="checkbox" ng-checked="$ctrl.hasIndicator(item.value)" ng-click="$ctrl.toggleIndicator(item.value)"><span><strong>{{ item.label }}</strong><small>{{ item.detail }}</small></span></label></fieldset>
+        </section>
+
+        <section class="card settings-section" aria-labelledby="settings-notification-title">
+            <header class="settings-section__header"><span class="settings-section__icon"><span class="el-icon el-icon--alerts" aria-hidden="true"></span></span><div><h2 id="settings-notification-title">Notification Preferences</h2><p>Control notification display settings. This does not create or evaluate alerts.</p></div></header>
+            <div class="settings-toggle-grid">
+                <label class="settings-toggle"><span><strong>In-app notifications</strong><small>Allow notification UI to display in the workspace.</small></span><input type="checkbox" ng-model="$ctrl.settings.notificationPreferences.inAppEnabled" aria-label="Enable in-app notifications"></label>
+                <label class="settings-toggle"><span><strong>Price alert notifications</strong><small>Enable notification display for price alerts when available.</small></span><input type="checkbox" ng-model="$ctrl.settings.notificationPreferences.priceAlertNotifications" aria-label="Enable price alert notifications"></label>
+                <label class="settings-toggle"><span><strong>Alert badges</strong><small>Show a badge count on alert controls where supported.</small></span><input type="checkbox" ng-model="$ctrl.settings.notificationPreferences.alertBadges" aria-label="Show alert notification badges"></label>
+                <label class="settings-toggle"><span><strong>Notification timestamps</strong><small>Show when a notification was created.</small></span><input type="checkbox" ng-model="$ctrl.settings.notificationPreferences.notificationTimestamps" aria-label="Show notification timestamps"></label>
+            </div>
+        </section>
+    </div>
+    <p class="settings-message" ng-if="$ctrl.message" ng-class="'settings-message--' + $ctrl.messageType" role="status">{{ $ctrl.message }}</p>
+    <footer class="settings-footer"><button class="btn btn--outline" type="button" ng-click="$ctrl.reset()" ng-disabled="$ctrl.saving">Reset to Defaults</button><button class="btn btn--primary" type="button" ng-click="$ctrl.save()" ng-disabled="$ctrl.saving || $ctrl.loading">{{ $ctrl.saving ? 'Saving…' : 'Save Changes' }}</button></footer>
+</section>

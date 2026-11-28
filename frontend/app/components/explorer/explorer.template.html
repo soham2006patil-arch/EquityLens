@@ -1,0 +1,121 @@
+<div class="explorer">
+    <div class="explorer__header">
+        <h2 class="section-title">Global Stock Explorer</h2>
+        <p class="section-subtitle">Discover equities across major international exchanges with SYMBOL_SEARCH</p>
+    </div>
+
+    <!-- Search Input Form -->
+    <div class="explorer__search card">
+        <form ng-submit="$ctrl.search()" class="search-form">
+            <div class="search-form__field">
+                <span class="search-form__icon"><span class="el-icon el-icon--explorer" aria-hidden="true"></span></span>
+                <input type="text"
+                       class="search-form__input"
+                       placeholder="Enter company name or exact provider ticker (e.g., TSCO.LON, 600104.SHH, IBM, SHOP.TRT)..."
+                       ng-model="$ctrl.searchQuery">
+            </div>
+            <button type="submit" class="btn btn--primary" ng-disabled="$ctrl.loading">
+                <span ng-if="!$ctrl.loading">Search Market</span>
+                <span ng-if="$ctrl.loading">Searching...</span>
+            </button>
+        </form>
+
+        <!-- Reference test symbols chips -->
+        <div class="explorer__chips">
+            <span class="text-secondary text-xs mr-2">Mandatory Test Equities:</span>
+            <button type="button"
+                    class="chip-btn"
+                    ng-repeat="test in $ctrl.testSymbols"
+                    ng-click="$ctrl.search(test.symbol)">
+                {{ test.symbol }} <span class="chip-btn__tag">{{ test.ex }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Region / Exchange Filters -->
+    <div class="filter-tabs" ng-if="$ctrl.results.length > 0">
+        <span class="text-secondary text-xs" ng-if="$ctrl.preferredRegion !== 'Global'">Preferred market: <button type="button" class="link-button" ng-click="$ctrl.filterByRegion($ctrl.preferredRegion)">Apply {{ $ctrl.preferredRegion }} filter</button></span>
+        <button class="filter-tab"
+                ng-repeat="r in $ctrl.regions"
+                ng-class="{ 'filter-tab--active': $ctrl.selectedRegion === r }"
+                ng-click="$ctrl.filterByRegion(r)">
+            {{ r }}
+        </button>
+    </div>
+
+    <!-- Results Section -->
+    <div class="card mt-4">
+        <div class="card__header">
+            <h3 class="card__title">
+                Search Results
+                <span class="text-secondary font-normal" ng-if="$ctrl.searched">({{ $ctrl.getFilteredResults().length }} matched)</span>
+            </h3>
+            <span class="badge badge--subtle" ng-if="$ctrl.selectedRegion !== 'ALL'">Filtered: {{ $ctrl.selectedRegion }}</span>
+        </div>
+
+        <div class="card__body p-0">
+            <!-- Loading -->
+            <div class="p-6 text-center" ng-if="$ctrl.loading">
+                <div class="spinner"></div>
+                <p class="text-secondary">Querying Alpha Vantage SYMBOL_SEARCH...</p>
+            </div>
+
+            <!-- Empty Results -->
+            <div class="empty-state" ng-if="!$ctrl.loading && $ctrl.searched && $ctrl.getFilteredResults().length === 0">
+                <p>No securities matched "{{ $ctrl.searchQuery }}". Check provider ticker format or region filter.</p>
+            </div>
+
+            <!-- Results Table -->
+            <table class="data-table" ng-if="!$ctrl.loading && $ctrl.getFilteredResults().length > 0">
+                <thead>
+                    <tr>
+                        <th>Provider Ticker</th>
+                        <th>Company Name</th>
+                        <th>Instrument</th>
+                        <th>Exchange / Region</th>
+                        <th>Currency</th>
+                        <th>Match Score</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="item in $ctrl.getFilteredResults()" class="clickable-row" ng-click="$ctrl.viewStock(item['1. symbol'] || item.symbol)">
+                        <td class="font-mono font-bold text-accent">
+                            {{ item['1. symbol'] || item.symbol }}
+                        </td>
+                        <td class="font-medium">
+                            {{ item['2. name'] || item.name }}
+                        </td>
+                        <td>
+                            <span class="badge">{{ item['3. type'] || item.type || 'Equity' }}</span>
+                        </td>
+                        <td>
+                            {{ item['4. region'] || item.region || 'Global' }}
+                        </td>
+                        <td class="font-mono text-secondary">
+                            {{ item['8. currency'] || item.currency || 'USD' }}
+                        </td>
+                        <td class="font-mono text-secondary">
+                            {{ item['9. matchScore'] || item.matchScore || '1.0000' }}
+                        </td>
+                        <td class="text-right" ng-click="$event.stopPropagation()">
+                            <button class="btn btn--outline btn--xs mr-2"
+                                    ng-click="$ctrl.addToWatchlist(item)"
+                                    ng-disabled="$ctrl.isInWatchlist(item)">
+                                <span ng-if="!$ctrl.isInWatchlist(item)">+ Watchlist</span>
+                                <span ng-if="$ctrl.isInWatchlist(item)"><span class="el-icon el-icon--watchlist" aria-hidden="true"></span> Saved</span>
+                            </button>
+                            <button class="btn btn--primary btn--xs"
+                                    ng-click="$ctrl.viewStock(item['1. symbol'] || item.symbol)">
+                                Analyze →
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card__footer">
+            <small class="text-muted">Exact provider ticker formats preserved. Never assumes all exchanges use standard US symbology.</small>
+        </div>
+    </div>
+</div>

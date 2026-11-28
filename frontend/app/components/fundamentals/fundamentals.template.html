@@ -1,0 +1,262 @@
+<div class="fundamentals">
+    <!-- Loading -->
+    <div class="p-8 text-center" ng-if="$ctrl.loading">
+        <div class="spinner"></div>
+        <p class="text-secondary mt-3">Fetching corporate filings, financial statements and balance sheet ratios...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="card p-6 text-center" ng-if="$ctrl.error && !$ctrl.loading">
+        <p class="text-negative">{{ $ctrl.error }}</p>
+        <button class="btn btn--primary mt-3" ng-click="$ctrl.loadFundamentals()">Retry</button>
+    </div>
+
+    <div ng-if="!$ctrl.loading && !$ctrl.error">
+        <!-- Ratios Matrix -->
+        <div class="card mb-4">
+            <div class="card__header">
+                <span class="card__icon"><span class="el-icon el-icon--quant" aria-hidden="true"></span></span>
+                <h3 class="card__title">Key Financial & Valuation Ratios</h3>
+                <span class="badge badge--subtle ml-auto">TTM Reporting Period</span>
+            </div>
+            <div class="ratios-grid p-4">
+                <div class="ratio-cell">
+                    <span class="ratio-cell__label">Market Cap</span>
+                    <span class="ratio-cell__val">{{ $ctrl.formatMoney($ctrl.overview.MarketCapitalization || $ctrl.overview.marketCapitalization) }}</span>
+                </div>
+                <div class="ratio-cell">
+                    <span class="ratio-cell__label">P/E Ratio (TTM)</span>
+                    <span class="ratio-cell__val">{{ $ctrl.displayVal($ctrl.overview.PERatio || $ctrl.overview.peRatio) }}</span>
+                </div>
+                <div class="ratio-cell">
+                    <span class="ratio-cell__label">P/B Ratio</span>
+                    <span class="ratio-cell__val">{{ $ctrl.displayVal($ctrl.overview.PriceToBookRatio || $ctrl.overview.priceToBookRatio) }}</span>
+                </div>
+                <div class="ratio-cell">
+                    <span class="ratio-cell__label">PEG Ratio</span>
+                    <span class="ratio-cell__val">{{ $ctrl.displayVal($ctrl.overview.PEGRatio || $ctrl.overview.pegRatio) }}</span>
+                </div>
+                <div class="ratio-cell">
+                    <span class="ratio-cell__label">Diluted EPS (TTM)</span>
+                    <span class="ratio-cell__val">{{ $ctrl.displayVal($ctrl.overview.DilutedEPSTTM || $ctrl.overview.eps) }}</span>
+                </div>
+                <div class="ratio-cell">
+                    <span class="ratio-cell__label">Return on Equity (ROE)</span>
+                    <span class="ratio-cell__val">{{ $ctrl.formatPercent($ctrl.overview.ReturnOnEquityTTM || $ctrl.overview.returnOnEquityTTM) }}</span>
+                </div>
+                <div class="ratio-cell">
+                    <span class="ratio-cell__label">Profit Margin</span>
+                    <span class="ratio-cell__val">{{ $ctrl.formatPercent($ctrl.overview.ProfitMargin || $ctrl.overview.profitMargin) }}</span>
+                </div>
+                <div class="ratio-cell">
+                    <span class="ratio-cell__label">Operating Margin</span>
+                    <span class="ratio-cell__val">{{ $ctrl.formatPercent($ctrl.overview.OperatingMarginTTM || $ctrl.overview.operatingMarginTTM) }}</span>
+                </div>
+                <div class="ratio-cell">
+                    <span class="ratio-cell__label">Revenue (TTM)</span>
+                    <span class="ratio-cell__val">{{ $ctrl.formatMoney($ctrl.overview.RevenueTTM || $ctrl.overview.revenueTTM) }}</span>
+                </div>
+                <div class="ratio-cell">
+                    <span class="ratio-cell__label">Dividend Yield</span>
+                    <span class="ratio-cell__val">{{ $ctrl.formatPercent($ctrl.overview.DividendYield || $ctrl.overview.dividendYield) }}</span>
+                </div>
+                <div class="ratio-cell">
+                    <span class="ratio-cell__label">Beta (Volatility)</span>
+                    <span class="ratio-cell__val">{{ $ctrl.displayVal($ctrl.overview.Beta || $ctrl.overview.beta) }}</span>
+                </div>
+                <div class="ratio-cell">
+                    <span class="ratio-cell__label">Book Value</span>
+                    <span class="ratio-cell__val">{{ $ctrl.displayVal($ctrl.overview.BookValue || $ctrl.overview.bookValue) }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Statement Tabs -->
+        <div class="card">
+            <div class="card__header flex-between">
+                <div class="statement-tabs">
+                    <button class="statement-tab"
+                            ng-class="{ 'statement-tab--active': $ctrl.activeStatement === 'income' }"
+                            ng-click="$ctrl.activeStatement = 'income'">
+                        Income Statement
+                    </button>
+                    <button class="statement-tab"
+                            ng-class="{ 'statement-tab--active': $ctrl.activeStatement === 'balance' }"
+                            ng-click="$ctrl.activeStatement = 'balance'">
+                        Balance Sheet
+                    </button>
+                    <button class="statement-tab"
+                            ng-class="{ 'statement-tab--active': $ctrl.activeStatement === 'cashflow' }"
+                            ng-click="$ctrl.activeStatement = 'cashflow'">
+                        Cash Flow
+                    </button>
+                    <button class="statement-tab"
+                            ng-class="{ 'statement-tab--active': $ctrl.activeStatement === 'earnings' }"
+                            ng-click="$ctrl.activeStatement = 'earnings'">
+                        Earnings
+                    </button>
+                </div>
+
+                <div class="period-toggle">
+                    <button class="toggle-btn"
+                            ng-class="{ 'toggle-btn--active': $ctrl.periodType === 'annual' }"
+                            ng-click="$ctrl.periodType = 'annual'">
+                        Annual
+                    </button>
+                    <button class="toggle-btn"
+                            ng-class="{ 'toggle-btn--active': $ctrl.periodType === 'quarterly' }"
+                            ng-click="$ctrl.periodType = 'quarterly'">
+                        Quarterly
+                    </button>
+                </div>
+            </div>
+
+            <div class="card__body p-0">
+                <!-- Statements 1, 2, 3: Income, Balance Sheet, Cash Flow -->
+                <div class="table-responsive" ng-if="$ctrl.activeStatement !== 'earnings'">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th class="text-right" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ rep.fiscalDateEnding }}
+                                    <div class="text-xs text-muted font-normal">{{ rep.reportedCurrency || $ctrl.overview.Currency || 'USD' }}</div>
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <!-- Income Statement Rows -->
+                        <tbody ng-if="$ctrl.activeStatement === 'income'">
+                            <tr>
+                                <td class="font-bold">Total Revenue</td>
+                                <td class="text-right font-mono" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.totalRevenue, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4">Gross Profit</td>
+                                <td class="text-right font-mono" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.grossProfit, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4">Operating Income</td>
+                                <td class="text-right font-mono" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.operatingIncome, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td class="font-bold">Net Income</td>
+                                <td class="text-right font-mono font-bold text-accent" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.netIncome, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4">EBITDA</td>
+                                <td class="text-right font-mono" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.ebitda, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                        </tbody>
+
+                        <!-- Balance Sheet Rows -->
+                        <tbody ng-if="$ctrl.activeStatement === 'balance'">
+                            <tr>
+                                <td class="font-bold">Total Assets</td>
+                                <td class="text-right font-mono font-bold" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.totalAssets, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4">Current Assets</td>
+                                <td class="text-right font-mono" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.totalCurrentAssets, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold">Total Liabilities</td>
+                                <td class="text-right font-mono font-bold" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.totalLiabilities, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4">Current Liabilities</td>
+                                <td class="text-right font-mono" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.totalCurrentLiabilities, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td class="font-bold">Shareholder Equity</td>
+                                <td class="text-right font-mono font-bold text-positive" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.totalShareholderEquity, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                        </tbody>
+
+                        <!-- Cash Flow Rows -->
+                        <tbody ng-if="$ctrl.activeStatement === 'cashflow'">
+                            <tr class="highlight-row">
+                                <td class="font-bold">Operating Cash Flow</td>
+                                <td class="text-right font-mono font-bold text-positive" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.operatingCashflow, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4">Capital Expenditures</td>
+                                <td class="text-right font-mono" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.capitalExpenditures, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4">Investing Cash Flow</td>
+                                <td class="text-right font-mono" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.cashflowFromInvestment, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4">Financing Cash Flow</td>
+                                <td class="text-right font-mono" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.cashflowFromFinancing, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4">Dividend Payout</td>
+                                <td class="text-right font-mono" ng-repeat="rep in $ctrl.getActiveReports()">
+                                    {{ $ctrl.formatMoney(rep.dividendPayout, rep.reportedCurrency) }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Earnings Statement -->
+                <div class="table-responsive" ng-if="$ctrl.activeStatement === 'earnings'">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Fiscal Period Ending</th>
+                                <th class="text-right">Reported EPS</th>
+                                <th class="text-right" ng-if="$ctrl.periodType === 'quarterly'">Estimated EPS</th>
+                                <th class="text-right" ng-if="$ctrl.periodType === 'quarterly'">Surprise</th>
+                                <th class="text-right" ng-if="$ctrl.periodType === 'quarterly'">Surprise %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="item in $ctrl.getActiveEarnings()">
+                                <td class="font-mono">{{ item.fiscalDateEnding }}</td>
+                                <td class="text-right font-mono font-bold text-accent">{{ $ctrl.displayVal(item.reportedEPS) }}</td>
+                                <td class="text-right font-mono" ng-if="$ctrl.periodType === 'quarterly'">{{ $ctrl.displayVal(item.estimatedEPS) }}</td>
+                                <td class="text-right font-mono" ng-if="$ctrl.periodType === 'quarterly'">{{ $ctrl.displayVal(item.surprise) }}</td>
+                                <td class="text-right font-mono font-bold text-positive" ng-if="$ctrl.periodType === 'quarterly'">{{ $ctrl.displayVal(item.surprisePercentage) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card__footer">
+                <small class="text-muted">Displaying verified company reports with reporting periods and local currency. Missing metrics shown as Unavailable.</small>
+            </div>
+        </div>
+    </div>
+</div>

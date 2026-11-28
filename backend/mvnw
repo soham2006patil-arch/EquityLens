@@ -1,0 +1,89 @@
+#!/bin/sh
+# Maven Wrapper script — downloads Maven if needed, then runs it.
+# Based on Apache Maven Wrapper 3.3.2
+
+set -e
+
+# Determine JAVA_HOME
+if [ -z "$JAVA_HOME" ] ; then
+    if [ -d "/Library/Java/JavaVirtualMachines/jdk-26.jdk/Contents/Home" ] ; then
+        JAVA_HOME="/Library/Java/JavaVirtualMachines/jdk-26.jdk/Contents/Home"
+    fi
+fi
+
+if [ -z "$JAVA_HOME" ] ; then
+    javaExecutable="$(which javac 2>/dev/null)"
+    if [ -z "$javaExecutable" ] ; then
+        echo "JAVA_HOME not set and no javac found in PATH." >&2
+        exit 1
+    fi
+    javaHome="$(dirname "$(dirname "$(readlink -f "$javaExecutable")")")"
+    JAVA_HOME="$javaHome"
+fi
+
+export JAVA_HOME
+
+JAVACMD="$JAVA_HOME/bin/java"
+if [ ! -x "$JAVACMD" ] ; then
+    echo "JAVA_HOME is set to an invalid directory: $JAVA_HOME" >&2
+    exit 1
+fi
+
+# Determine project base directory
+wdir="$(cd "$(dirname "$0")" && pwd)"
+MAVEN_PROJECTBASEDIR="${MAVEN_BASEDIR:-$wdir}"
+
+# Maven wrapper properties
+MAVEN_WRAPPER_PROPERTIES="$MAVEN_PROJECTBASEDIR/.mvn/wrapper/maven-wrapper.properties"
+MAVEN_WRAPPER_JAR="$MAVEN_PROJECTBASEDIR/.mvn/wrapper/maven-wrapper.jar"
+
+# Default Maven version
+MAVEN_VERSION="3.9.9"
+
+# Read wrapper properties
+if [ -f "$MAVEN_WRAPPER_PROPERTIES" ] ; then
+    DIST_URL=$(grep 'distributionUrl' "$MAVEN_WRAPPER_PROPERTIES" | cut -d'=' -f2- | tr -d '\r')
+fi
+
+if [ -z "$DIST_URL" ] ; then
+    DIST_URL="https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/$MAVEN_VERSION/apache-maven-$MAVEN_VERSION-bin.zip"
+fi
+
+# Maven home directory
+MAVEN_HOME="${MAVEN_USER_HOME:-$HOME/.m2}/wrapper/dists/apache-maven-$MAVEN_VERSION"
+
+if [ -d "$MAVEN_HOME" ] && [ -x "$MAVEN_HOME/bin/mvn" ] ; then
+    # Maven already downloaded
+    exec "$MAVEN_HOME/bin/mvn" "$@"
+fi
+
+# Download Maven
+echo "Downloading Maven $MAVEN_VERSION..."
+mkdir -p "$MAVEN_HOME"
+
+DOWNLOAD_FILE="$MAVEN_HOME/apache-maven-$MAVEN_VERSION-bin.zip"
+
+if command -v curl > /dev/null 2>&1 ; then
+    curl -fsSL -o "$DOWNLOAD_FILE" "$DIST_URL"
+elif command -v wget > /dev/null 2>&1 ; then
+    wget -q -O "$DOWNLOAD_FILE" "$DIST_URL"
+else
+    echo "Error: curl or wget required to download Maven." >&2
+    exit 1
+fi
+
+echo "Extracting Maven..."
+(
+    cd "$MAVEN_HOME"
+    unzip -q -o "$DOWNLOAD_FILE"
+    if [ -d "$MAVEN_HOME/apache-maven-$MAVEN_VERSION" ] ; then
+        mv "$MAVEN_HOME/apache-maven-$MAVEN_VERSION"/* "$MAVEN_HOME/"
+        rm -rf "$MAVEN_HOME/apache-maven-$MAVEN_VERSION"
+    fi
+    rm -f "$DOWNLOAD_FILE"
+    chmod +x "$MAVEN_HOME/bin/mvn"
+)
+
+echo "Maven $MAVEN_VERSION installed."
+cd "$wdir"
+exec "$MAVEN_HOME/bin/mvn" "$@"

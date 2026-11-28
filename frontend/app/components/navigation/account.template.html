@@ -1,0 +1,27 @@
+<section class="page-shell">
+<header class="page-heading"><h1>My Account</h1></header>
+<p role="status" ng-if="$ctrl.busy">Please wait…</p>
+<p class="auth-error" role="alert" ng-if="$ctrl.error">{{ $ctrl.error }}</p>
+<p role="status" ng-if="$ctrl.success">{{ $ctrl.success }}</p>
+<div class="card page-panel" ng-if="$ctrl.profile">
+<div class="account-profile"><span class="account-profile__avatar">{{ $ctrl.profile.fullName.charAt(0) | uppercase }}</span>
+<div><h2>{{ $ctrl.profile.fullName }}</h2><p>{{ $ctrl.profile.email }}</p>
+<p>Member since {{ $ctrl.profile.createdAt | date:'longDate' }}</p></div></div>
+<form name="profileForm" ng-submit="$ctrl.save(profileForm)" novalidate>
+<label class="auth-label">Full name<input class="auth-input" ng-model="$ctrl.edit.fullName" required maxlength="100"></label>
+<label class="auth-label">Country<select class="auth-input" ng-model="$ctrl.edit.country" ng-options="country for country in $ctrl.options.countries" required><option value="">Select country</option></select></label>
+<label class="auth-label">Preferred currency<select class="auth-input" ng-model="$ctrl.edit.preferredCurrency" ng-options="currency for currency in $ctrl.options.currencies" required></select></label>
+<label class="auth-label">Timezone<select class="auth-input" ng-model="$ctrl.edit.timezone" ng-options="zone for zone in $ctrl.options.timezones" required></select></label>
+<button class="auth-submit" ng-disabled="profileForm.$invalid || $ctrl.busy">Save profile</button>
+</form>
+</div>
+<div class="card page-panel" ng-if="$ctrl.profile" style="margin-top:24px">
+<h2>Change password</h2><p>You will need to sign in again on all devices.</p>
+<form name="passwordForm" ng-submit="$ctrl.changePassword(passwordForm)" novalidate>
+<label class="auth-label">Current password<input class="auth-input" type="password" autocomplete="current-password" ng-model="$ctrl.password.currentPassword" required></label>
+<label class="auth-label">New password<input class="auth-input" type="password" autocomplete="new-password" ng-model="$ctrl.password.newPassword" ng-pattern="/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,72}$/" required></label>
+<p>Use 8–72 characters including uppercase, lowercase, and a number.</p>
+<label class="auth-label">Confirm new password<input class="auth-input" type="password" autocomplete="new-password" ng-model="$ctrl.password.confirmPassword" required></label>
+<p role="alert" ng-if="$ctrl.password.confirmPassword && $ctrl.password.newPassword !== $ctrl.password.confirmPassword">Passwords do not match.</p>
+<button class="auth-submit" ng-disabled="passwordForm.$invalid || $ctrl.busy || $ctrl.password.newPassword !== $ctrl.password.confirmPassword">Change password</button>
+</form></div></section>

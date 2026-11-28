@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="equityLens">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+    <title>EquityLens — Global Stock Analytics</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Local Vendor Libraries (No CDN dependencies / Shields safe) -->
+    <script src="vendor/angular.min.js"></script>
+    <script src="vendor/angular-route.min.js"></script>
+    <script src="vendor/angular-animate.min.js"></script>
+    <script src="vendor/lightweight-charts.standalone.production.js"></script>
+    <script src="vendor/chart.umd.js"></script>
+
+    <!-- App Styles -->
+    <script>
+        (function () {
+            try {
+                var saved = JSON.parse(localStorage.getItem('equitylens.appearance.bootstrap') || 'null');
+                if (saved && saved.preferences) {
+                    var mode = saved.preferences.themeMode;
+                    var effective = mode === 'system'
+                        ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+                        : mode;
+                    document.documentElement.setAttribute('data-theme', effective || 'dark');
+                    document.documentElement.setAttribute('data-accent', saved.preferences.accentColor || 'blue');
+                }
+            } catch (error) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="app/styles/main.css?v=9">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <sidebar></sidebar>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Navbar -->
+        <navbar></navbar>
+
+        <!-- Route View -->
+        <div class="content-area" ng-view></div>
+    </main>
+
+    <!-- App Scripts -->
+    <script src="app/app.module.js?v=3"></script>
+    <script src="app/app.config.js?v=2"></script>
+    <script src="app/services/navigation.service.js?v=2"></script>
+    <script src="app/app.routes.js?v=7"></script>
+    <script src="app/services/api.service.js?v=2"></script>
+    <script src="app/services/settings.service.js?v=1"></script>
+    <script src="app/services/appearance.service.js?v=2"></script>
+    <script src="app/services/auth.service.js?v=4"></script>
+    <script src="app/services/watchlist.service.js?v=3"></script>
+    <script src="app/components/shared/sidebar/sidebar.component.js?v=5"></script>
+    <script src="app/components/shared/navbar/navbar.component.js?v=6"></script>
+    <script src="app/components/navigation/navigation-pages.component.js?v=2"></script>
+    <script src="app/components/dashboard/dashboard.component.js?v=4"></script>
+    <script src="app/components/explorer/explorer.component.js?v=4"></script>
+    <script src="app/components/stock-detail/stock-detail.component.js?v=3"></script>
+    <script src="app/components/fundamentals/fundamentals.component.js?v=2"></script>
+    <script src="app/components/technical/technical.component.js?v=3"></script>
+    <script src="app/components/watchlist/watchlist.component.js?v=2"></script>
+    <script src="app/components/comparison/comparison.component.js?v=2"></script>
+    <script src="app/components/auth/login.component.js"></script>
+    <script src="app/components/auth/register.component.js?v=3"></script>
+    <script src="app/components/settings/appearance/appearance.component.js?v=2"></script>
+    <script src="app/components/settings/settings.component.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<main class="auth-layout">
+    <a href="#/" class="auth-brand"><span class="auth-brand__mark"><span class="el-icon el-icon--logo" aria-hidden="true"></span></span> EquityLens</a>
+    <section class="auth-card auth-card--register" aria-labelledby="register-title">
+        <div class="auth-card__eyebrow">GET STARTED</div>
+        <h1 id="register-title">Create your account</h1>
+        <p class="auth-card__subtitle">Build your personal global market workspace.</p>
+
+        <div class="auth-error" role="alert" ng-if="$ctrl.error">{{ $ctrl.error }}</div>
+        <form name="registerForm" ng-submit="$ctrl.submit(registerForm)" novalidate>
+            <label class="auth-label" for="register-name">Full name</label>
+            <input id="register-name" name="fullName" class="auth-input" type="text" ng-model="$ctrl.fullName"
+                   autocomplete="name" placeholder="Your name" required maxlength="100">
+
+            <label class="auth-label auth-label--spaced" for="register-email">Email address</label>
+            <input id="register-email" name="email" class="auth-input" type="email" ng-model="$ctrl.email"
+                   autocomplete="email" placeholder="you@example.com" required maxlength="254">
+            <div class="auth-field-error" ng-if="registerForm.email.$touched && registerForm.email.$error.email">Enter a valid email address.</div>
+
+            <label class="auth-label auth-label--spaced" for="register-password">Password</label>
+            <div class="auth-password-wrap">
+                <input id="register-password" name="password" class="auth-input" ng-attr-type="{{ $ctrl.showPassword ? 'text' : 'password' }}"
+                       ng-model="$ctrl.password" autocomplete="new-password" placeholder="Create a password" required
+                       ng-pattern="/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,72}$/">
+                <button class="auth-password-toggle" type="button" ng-click="$ctrl.showPassword = !$ctrl.showPassword"
+                        aria-label="{{ $ctrl.showPassword ? 'Hide password' : 'Show password' }}">{{ $ctrl.showPassword ? 'Hide' : 'Show' }}</button>
+            </div>
+            <p class="auth-hint" ng-class="{ 'auth-hint--valid': registerForm.password.$valid && $ctrl.password }">8–72 characters with at least one uppercase letter, lowercase letter, and number.</p>
+
+            <label class="auth-label auth-label--spaced" for="register-confirm">Confirm password</label>
+            <div class="auth-password-wrap">
+                <input id="register-confirm" name="confirmPassword" class="auth-input" ng-attr-type="{{ $ctrl.showConfirmPassword ? 'text' : 'password' }}"
+                       ng-model="$ctrl.confirmPassword" autocomplete="new-password" placeholder="Enter your password again" required>
+                <button class="auth-password-toggle" type="button" ng-click="$ctrl.showConfirmPassword = !$ctrl.showConfirmPassword"
+                        aria-label="{{ $ctrl.showConfirmPassword ? 'Hide password' : 'Show password' }}">{{ $ctrl.showConfirmPassword ? 'Hide' : 'Show' }}</button>
+            </div>
+            <div class="auth-field-error" ng-if="$ctrl.confirmPassword && !$ctrl.passwordMatches()">Passwords do not match.</div>
+
+            <button class="auth-submit" type="submit" ng-disabled="registerForm.$invalid || !$ctrl.passwordMatches() || $ctrl.loading">
+                <span class="auth-spinner" ng-if="$ctrl.loading"></span>
+                {{ $ctrl.loading ? 'Creating account…' : 'Create Account' }}
+            </button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="#/login">Sign in</a></p>
+    </section>
+    <p class="auth-footnote">Market insights for a world of opportunities.</p>
+</main>

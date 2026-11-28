@@ -1,0 +1,154 @@
+<div class="technical-analysis">
+    <!-- Loading -->
+    <div class="p-8 text-center" ng-if="$ctrl.loading">
+        <div class="spinner"></div>
+        <p class="text-secondary mt-3">Computing quantitative returns, volatility, moving averages & oscillators on Python FastAPI engine...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="card p-6 text-center" ng-if="$ctrl.error && !$ctrl.loading">
+        <p class="text-negative">{{ $ctrl.error }}</p>
+    </div>
+
+    <div ng-if="!$ctrl.loading && !$ctrl.error">
+        <!-- Quant & Risk Metrics Bar -->
+        <div class="stats-grid mb-4">
+            <div class="stat-card card">
+                <span class="stat-label">Annualized Volatility (σ)</span>
+                <span class="stat-value font-mono text-warning">
+                    {{ $ctrl.formatPct($ctrl.volatilityData.annualized_volatility) }}
+                </span>
+                <small class="text-muted">Window: {{ $ctrl.volatilityWindow }} trading days</small>
+            </div>
+
+            <div class="stat-card card">
+                <span class="stat-label">Maximum Drawdown</span>
+                <span class="stat-value font-mono text-negative">
+                    {{ $ctrl.formatPct($ctrl.drawdownData.max_drawdown) }}
+                </span>
+                <small class="text-muted">Trough: {{ $ctrl.drawdownData.max_drawdown_date }}</small>
+            </div>
+
+            <div class="stat-card card">
+                <span class="stat-label">Cumulative Return</span>
+                <span class="stat-value font-mono"
+                      ng-class="{ 'text-positive': $ctrl.getLatest($ctrl.returnsData.cumulative_returns) >= 0, 'text-negative': $ctrl.getLatest($ctrl.returnsData.cumulative_returns) < 0 }">
+                    <span ng-if="$ctrl.getLatest($ctrl.returnsData.cumulative_returns) >= 0">+</span>{{ $ctrl.formatPct($ctrl.getLatest($ctrl.returnsData.cumulative_returns)) }}
+                </span>
+                <small class="text-muted">Over available price series</small>
+            </div>
+
+            <div class="stat-card card" ng-if="$ctrl.isIndicatorSelected('rsi')">
+                <span class="stat-label">RSI (14) Status</span>
+                <span class="stat-value font-mono text-accent">
+                    {{ $ctrl.getLatest($ctrl.indicatorData.rsi) | number:2 }}
+                </span>
+                <small class="text-muted" ng-if="$ctrl.getLatest($ctrl.indicatorData.rsi) >= 70"><span class="el-icon el-icon--alerts" aria-hidden="true"></span> Overbought condition</small>
+                <small class="text-muted" ng-if="$ctrl.getLatest($ctrl.indicatorData.rsi) <= 30"><span class="el-icon el-icon--alerts" aria-hidden="true"></span> Oversold condition</small>
+                <small class="text-muted" ng-if="$ctrl.getLatest($ctrl.indicatorData.rsi) > 30 && $ctrl.getLatest($ctrl.indicatorData.rsi) < 70">Neutral momentum</small>
+            </div>
+        </div>
+
+        <!-- Latest Indicator Readouts Table -->
+        <div class="card mb-4">
+            <div class="card__header">
+                <span class="card__icon"><span class="el-icon el-icon--technical" aria-hidden="true"></span></span>
+                <h3 class="card__title">Calculated Technical Indicators</h3>
+                <span class="badge badge--subtle ml-auto">Engine: Python FastAPI / NumPy</span>
+            </div>
+            <div class="card__body p-0">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Indicator</th>
+                            <th>Configuration</th>
+                            <th>Latest Computed Value</th>
+                            <th>Signal Interpretation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-if="$ctrl.isIndicatorSelected('sma')">
+                            <td class="font-bold">Simple Moving Average (SMA)</td>
+                            <td>Period: {{ $ctrl.smaPeriod }}</td>
+                            <td class="font-mono text-accent">{{ $ctrl.getLatest($ctrl.indicatorData.sma) }}</td>
+                            <td class="text-secondary">Medium-term trend direction filter</td>
+                        </tr>
+                        <tr ng-if="$ctrl.isIndicatorSelected('ema')">
+                            <td class="font-bold">Exponential Moving Average (EMA)</td>
+                            <td>Period: {{ $ctrl.emaPeriod }}</td>
+                            <td class="font-mono text-accent">{{ $ctrl.getLatest($ctrl.indicatorData.ema) }}</td>
+                            <td class="text-secondary">Weighted towards recent price action</td>
+                        </tr>
+                        <tr ng-if="$ctrl.isIndicatorSelected('rsi')">
+                            <td class="font-bold">Relative Strength Index (RSI)</td>
+                            <td>Period: {{ $ctrl.rsiPeriod }}</td>
+                            <td class="font-mono font-bold">{{ $ctrl.getLatest($ctrl.indicatorData.rsi) }}</td>
+                            <td>
+                                <span class="badge badge--warning" ng-if="$ctrl.getLatest($ctrl.indicatorData.rsi) >= 70">Overbought (>70)</span>
+                                <span class="badge badge--positive" ng-if="$ctrl.getLatest($ctrl.indicatorData.rsi) <= 30">Oversold (<30)</span>
+                                <span class="badge badge--subtle" ng-if="$ctrl.getLatest($ctrl.indicatorData.rsi) > 30 && $ctrl.getLatest($ctrl.indicatorData.rsi) < 70">Neutral Zone</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">Bollinger Bands (Upper / Middle / Lower)</td>
+                            <td>Period: 20, Std: 2.0</td>
+                            <td class="font-mono">
+                                <span class="text-negative">{{ $ctrl.getLatest($ctrl.indicatorData.bollinger.upper) }}</span> /
+                                <span class="text-muted">{{ $ctrl.getLatest($ctrl.indicatorData.bollinger.middle) }}</span> /
+                                <span class="text-positive">{{ $ctrl.getLatest($ctrl.indicatorData.bollinger.lower) }}</span>
+                            </td>
+                            <td class="text-secondary">Volatility containment envelope</td>
+                        </tr>
+                        <tr ng-if="$ctrl.isIndicatorSelected('macd')">
+                            <td class="font-bold">MACD (12, 26, 9)</td>
+                            <td>Fast: 12, Slow: 26, Signal: 9</td>
+                            <td class="font-mono">
+                                MACD: {{ $ctrl.getLatest($ctrl.indicatorData.macd.macd) }} •
+                                Signal: {{ $ctrl.getLatest($ctrl.indicatorData.macd.signal) }} •
+                                Hist: <span ng-class="{ 'text-positive': $ctrl.getLatest($ctrl.indicatorData.macd.histogram) >= 0, 'text-negative': $ctrl.getLatest($ctrl.indicatorData.macd.histogram) < 0 }">
+                                    {{ $ctrl.getLatest($ctrl.indicatorData.macd.histogram) }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge" ng-class="{ 'badge--positive': $ctrl.getLatest($ctrl.indicatorData.macd.histogram) >= 0, 'badge--negative': $ctrl.getLatest($ctrl.indicatorData.macd.histogram) < 0 }">
+                                    {{ $ctrl.getLatest($ctrl.indicatorData.macd.histogram) >= 0 ? 'Bullish Momentum' : 'Bearish Momentum' }}
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Oscillators Grid: RSI & MACD Charts -->
+        <div class="dashboard-row">
+            <!-- RSI Oscillator -->
+            <div class="card dashboard-col" ng-if="$ctrl.isIndicatorSelected('rsi')">
+                <div class="card__header">
+                    <span class="card__icon"><span class="el-icon el-icon--bolt" aria-hidden="true"></span></span>
+                    <h3 class="card__title">RSI (14) Momentum Oscillator</h3>
+                    <span class="badge badge--subtle ml-auto">Overbought 70 / Oversold 30</span>
+                </div>
+                <div class="card__body">
+                    <div style="height: 220px; position: relative;">
+                        <canvas id="rsi-chart-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MACD Oscillator -->
+            <div class="card dashboard-col" ng-if="$ctrl.isIndicatorSelected('macd')">
+                <div class="card__header">
+                    <span class="card__icon"><span class="el-icon el-icon--dashboard" aria-hidden="true"></span></span>
+                    <h3 class="card__title">MACD (12, 26, 9) Trend Following</h3>
+                    <span class="badge badge--subtle ml-auto">MACD, Signal & Histogram</span>
+                </div>
+                <div class="card__body">
+                    <div style="height: 220px; position: relative;">
+                        <canvas id="macd-chart-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

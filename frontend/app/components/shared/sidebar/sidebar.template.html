@@ -1,0 +1,17 @@
+<div class="sidebar-backdrop" ng-if="$ctrl.nav.state.mobileOpen" ng-click="$ctrl.nav.closeMobile()" aria-hidden="true"></div>
+<nav id="main-sidebar" class="sidebar" aria-label="Main navigation" ng-class="{ 'sidebar--collapsed': $ctrl.nav.state.collapsed, 'sidebar--mobile-open': $ctrl.nav.state.mobileOpen }">
+    <div class="sidebar__header">
+        <a class="sidebar__logo" href="#/" aria-label="EquityLens dashboard"><span class="sidebar__logo-icon"><span class="el-icon el-icon--logo" aria-hidden="true"></span></span><span class="sidebar__logo-text" ng-if="!$ctrl.nav.state.collapsed || $ctrl.nav.state.mobileOpen">EquityLens</span></a>
+        <button class="sidebar__toggle" type="button" ng-click="$ctrl.toggleCollapse()" ng-attr-aria-label="{{ $ctrl.nav.state.collapsed ? 'Expand sidebar' : 'Collapse sidebar' }}" ng-attr-aria-expanded="{{ !$ctrl.nav.state.collapsed }}" title="Toggle sidebar"><span ng-if="!$ctrl.nav.state.collapsed"><span class="el-icon el-icon--left" aria-hidden="true"></span></span><span ng-if="$ctrl.nav.state.collapsed"><span class="el-icon el-icon--right" aria-hidden="true"></span></span></button>
+        <button class="sidebar__mobile-close" type="button" ng-click="$ctrl.nav.closeMobile()" aria-label="Close navigation"><span class="el-icon el-icon--close" aria-hidden="true"></span></button>
+    </div>
+    <div class="sidebar__nav" ng-repeat="section in $ctrl.nav.sections">
+        <div class="sidebar__section-label" ng-if="!$ctrl.nav.state.collapsed || $ctrl.nav.state.mobileOpen">{{ section.label }}</div>
+        <ul class="sidebar__section-list">
+            <li ng-repeat="item in section.items">
+                <a class="sidebar__nav-item" ng-class="{ 'sidebar__nav-item--active': $ctrl.isActive(item.path) }" ng-attr-aria-current="{{ $ctrl.isActive(item.path) ? 'page' : undefined }}" ng-href="{{ '#' + item.path }}" ng-click="$ctrl.nav.closeMobile()" title="{{ item.label }}"><span class="sidebar__nav-icon" aria-hidden="true"><span class="el-icon el-icon--{{ item.icon }}" aria-hidden="true"></span></span><span class="sidebar__nav-label" ng-if="!$ctrl.nav.state.collapsed || $ctrl.nav.state.mobileOpen">{{ item.label }}</span></a>
+            </li>
+        </ul>
+    </div>
+    <div class="sidebar__footer" ng-if="!$ctrl.nav.state.collapsed || $ctrl.nav.state.mobileOpen"><div class="sidebar__version">v0.1.0</div></div>
+</nav>

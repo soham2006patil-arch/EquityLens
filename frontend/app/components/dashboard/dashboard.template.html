@@ -1,0 +1,140 @@
+<div class="dashboard">
+    <!-- Header with freshness & quick actions -->
+    <div class="dashboard__topbar">
+        <div>
+            <h2 class="section-title">Global Market Overview</h2>
+            <p class="section-subtitle">Real-time surveillance across international exchanges & benchmark equities</p>
+        </div>
+        <div class="dashboard__freshness">
+            <span class="freshness-dot"></span>
+            <span>Data Freshness: {{ $ctrl.formatTimestamp($ctrl.lastUpdated) }} ({{ $ctrl.timezone }})</span>
+            <button class="btn btn--outline btn--sm" ng-click="$ctrl.loadData()" title="Refresh markets">↻ Refresh</button>
+        </div>
+    </div>
+
+    <!-- Quick Reference Symbols Bar -->
+    <div class="quick-symbols-bar card">
+        <span class="quick-symbols-bar__label">Key Reference Symbols:</span>
+        <div class="quick-symbols-bar__chips">
+            <a class="symbol-chip" href="#/stock/IBM">IBM <small>NYSE</small></a>
+            <a class="symbol-chip" href="#/stock/TSCO.LON">TSCO.LON <small>LSE</small></a>
+            <a class="symbol-chip" href="#/stock/SHOP.TRT">SHOP.TRT <small>TSX</small></a>
+            <a class="symbol-chip" href="#/stock/GPV.TRV">GPV.TRV <small>TSXV</small></a>
+            <a class="symbol-chip" href="#/stock/MBG.DEX">MBG.DEX <small>DAX</small></a>
+            <a class="symbol-chip" href="#/stock/RELIANCE.BSE">RELIANCE.BSE <small>BSE</small></a>
+            <a class="symbol-chip" href="#/stock/600104.SHH">600104.SHH <small>SSE</small></a>
+            <a class="symbol-chip" href="#/stock/000002.SHZ">000002.SHZ <small>SZSE</small></a>
+        </div>
+    </div>
+
+    <!-- Market Cards Grid -->
+    <div class="market-cards-grid">
+        <div class="market-card card"
+             ng-repeat="item in $ctrl.markets"
+             ng-click="$ctrl.viewStock(item.symbol)">
+            <div class="market-card__header">
+                <div>
+                    <span class="market-card__symbol">{{ item.symbol }}</span>
+                    <span class="badge badge--subtle">{{ item.exchange }}</span>
+                </div>
+                <span class="market-card__country">{{ item.country }}</span>
+            </div>
+            <div class="market-card__name">{{ item.name }}</div>
+            <div class="market-card__pricing">
+                <span class="market-card__price">{{ item.currency }} {{ item.price | number:2 }}</span>
+                <span class="price-change"
+                      ng-class="{ 'price-change--pos': $ctrl.isPositive(item.change), 'price-change--neg': !$ctrl.isPositive(item.change) }">
+                    <span ng-if="$ctrl.isPositive(item.change)">+</span>{{ item.change }} ({{ item.changePercent }})
+                </span>
+            </div>
+            <div class="market-card__footer">
+                <span class="market-card__vol">Vol: {{ item.volume | number }}</span>
+                <span class="market-card__cta">View Analytics →</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Two-column row: Watchlist summary & Recently Viewed -->
+    <div class="dashboard-row">
+        <!-- Watchlist Preview -->
+        <div class="card dashboard-col">
+            <div class="card__header">
+                <div class="card__header-title">
+                    <span class="card__icon"><span class="el-icon el-icon--watchlist" aria-hidden="true"></span></span>
+                    <h3 class="card__title">Personal Watchlist</h3>
+                </div>
+                <a href="#/watchlist" class="card__link">View All ({{ $ctrl.watchlist.length }}) →</a>
+            </div>
+            <div class="card__body p-0">
+                <div class="empty-state" ng-if="$ctrl.watchlist.length === 0">
+                    <p>No stocks currently in your watchlist.</p>
+                    <a href="#/explorer" class="btn btn--outline btn--sm">Explore Stocks</a>
+                </div>
+                <table class="data-table" ng-if="$ctrl.watchlist.length > 0">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Company</th>
+                            <th>Exchange</th>
+                            <th>Country</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="item in $ctrl.watchlist track by item.symbol" class="clickable-row" ng-click="$ctrl.viewStock(item.symbol)">
+                            <td class="font-mono font-bold text-accent">{{ item.symbol }}</td>
+                            <td>{{ item.name }}</td>
+                            <td><span class="badge">{{ item.exchange }}</span></td>
+                            <td class="text-secondary">{{ item.country }}</td>
+                            <td class="text-right">
+                                <button class="btn btn--ghost btn--xs" ng-click="$event.stopPropagation(); $ctrl.viewStock(item.symbol)">Analyze</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card__footer">
+                <small class="text-muted">Stored in browser local state for development • Modular for PostgreSQL migration</small>
+            </div>
+        </div>
+
+        <!-- Recently Viewed -->
+        <div class="card dashboard-col">
+            <div class="card__header">
+                <div class="card__header-title">
+                    <span class="card__icon"><span class="el-icon el-icon--recent" aria-hidden="true"></span></span>
+                    <h3 class="card__title">Recently Viewed</h3>
+                </div>
+                <a href="#/recent" class="card__link">View All →</a>
+            </div>
+            <div class="card__body p-0">
+                <div class="empty-state" ng-if="$ctrl.recentStocks.length === 0">
+                    <p>No stocks viewed in this browser yet.</p>
+                </div>
+                <table class="data-table" ng-if="$ctrl.recentStocks.length > 0">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Company</th>
+                            <th>Exchange</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="item in $ctrl.recentStocks" class="clickable-row" ng-click="$ctrl.viewStock(item.symbol)">
+                            <td class="font-mono font-bold text-accent">{{ item.symbol }}</td>
+                            <td>{{ item.name }}</td>
+                            <td><span class="badge">{{ item.exchange }}</span></td>
+                            <td class="text-right">
+                                <button class="btn btn--ghost btn--xs" ng-click="$event.stopPropagation(); $ctrl.viewStock(item.symbol)">View</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card__footer">
+                <small class="text-muted">Preserves provider ticker format exactly (e.g. TSCO.LON, 600104.SHH)</small>
+            </div>
+        </div>
+    </div>
+</div>

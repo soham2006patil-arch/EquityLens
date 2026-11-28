@@ -1,0 +1,146 @@
+<div class="stock-detail">
+    <!-- Loading State -->
+    <div class="p-12 text-center" ng-if="$ctrl.loading">
+        <div class="spinner"></div>
+        <p class="text-secondary mt-3">Loading market data, fundamentals and OHLCV series for {{ $ctrl.symbol }}...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="card p-6 text-center" ng-if="$ctrl.error && !$ctrl.loading">
+        <span class="text-3xl"><span class="el-icon el-icon--alerts" aria-hidden="true"></span></span>
+        <h3 class="text-lg font-bold text-negative mt-2">{{ $ctrl.error }}</h3>
+        <button class="btn btn--primary mt-4" ng-click="$ctrl.loadStockData()">Retry</button>
+    </div>
+
+    <!-- Main Stock Content -->
+    <div ng-if="!$ctrl.loading && !$ctrl.error">
+        <!-- Stock Hero Header -->
+        <div class="stock-hero card">
+            <div class="stock-hero__left">
+                <div class="stock-hero__badges">
+                    <span class="badge badge--pill badge--accent">{{ $ctrl.getExchange() }}</span>
+                    <span class="badge badge--subtle">{{ $ctrl.getCountry() }}</span>
+                    <span class="badge">{{ $ctrl.getCurrency() }}</span>
+                    <span class="badge badge--subtle" ng-if="$ctrl.overview.Sector || $ctrl.overview.sector">{{ $ctrl.overview.Sector || $ctrl.overview.sector }}</span>
+                </div>
+                <h1 class="stock-hero__title">
+                    <span class="font-mono text-accent">{{ $ctrl.symbol }}</span>
+                    <span class="stock-hero__company">{{ $ctrl.getCompanyName() }}</span>
+                </h1>
+                <p class="stock-hero__desc" ng-if="$ctrl.overview.Description || $ctrl.overview.description">
+                    {{ ($ctrl.overview.Description || $ctrl.overview.description) | limitTo:180 }}...
+                </p>
+            </div>
+
+            <div class="stock-hero__right">
+                <div class="stock-hero__quote">
+                    <div class="quote-price">
+                        <span class="currency-symbol">{{ $ctrl.getCurrency() }}</span>
+                        {{ ($ctrl.quote['05. price'] || $ctrl.quote.price) | number:2 }}
+                    </div>
+                    <div class="quote-change"
+                         ng-class="{ 'price-change--pos': $ctrl.isPositive($ctrl.quote['09. change'] || $ctrl.quote.change), 'price-change--neg': !$ctrl.isPositive($ctrl.quote['09. change'] || $ctrl.quote.change) }">
+                        <span ng-if="$ctrl.isPositive($ctrl.quote['09. change'] || $ctrl.quote.change)">+</span>
+                        {{ ($ctrl.quote['09. change'] || $ctrl.quote.change) }}
+                        ({{ ($ctrl.quote['10. change percent'] || $ctrl.quote.changePercent) }})
+                    </div>
+                    <div class="quote-meta">
+                        Day: {{ $ctrl.quote['07. latest trading day'] || $ctrl.quote.latestTradingDay }} • Vol: {{ ($ctrl.quote['06. volume'] || $ctrl.quote.volume) | number }}
+                    </div>
+                </div>
+
+                <div class="stock-hero__actions">
+                    <button class="btn"
+                            ng-class="{ 'btn--primary': !$ctrl.isInWatchlist(), 'btn--outline': $ctrl.isInWatchlist() }"
+                            ng-click="$ctrl.toggleWatchlist()">
+                        <span ng-if="!$ctrl.isInWatchlist()"><span class="el-icon el-icon--watchlist" aria-hidden="true"></span> Add to Watchlist</span>
+                        <span ng-if="$ctrl.isInWatchlist()"><span class="el-icon el-icon--check" aria-hidden="true"></span> In Watchlist</span>
+                    </button>
+                    <a href="#/compare?s1={{ $ctrl.symbol }}" class="btn btn--outline"><span class="el-icon el-icon--compare" aria-hidden="true"></span> Compare</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="detail-tabs">
+            <button class="detail-tab"
+                    ng-class="{ 'detail-tab--active': $ctrl.activeTab === 'chart' }"
+                    ng-click="$ctrl.switchTab('chart')">
+                <span class="el-icon el-icon--technical" aria-hidden="true"></span> Interactive Chart & OHLCV
+            </button>
+            <button class="detail-tab"
+                    ng-class="{ 'detail-tab--active': $ctrl.activeTab === 'fundamentals' }"
+                    ng-click="$ctrl.switchTab('fundamentals')">
+                <span class="el-icon el-icon--fundamentals" aria-hidden="true"></span> Company Fundamentals & Financials
+            </button>
+            <button class="detail-tab"
+                    ng-class="{ 'detail-tab--active': $ctrl.activeTab === 'technical' }"
+                    ng-click="$ctrl.switchTab('technical')">
+                <span class="el-icon el-icon--dashboard" aria-hidden="true"></span> Technical Analysis & Quant Models
+            </button>
+        </div>
+
+        <!-- TAB 1: TradingView Chart View -->
+        <div class="detail-content" ng-show="$ctrl.activeTab === 'chart'">
+            <div class="card p-4">
+                <div class="chart-toolbar">
+                    <div class="chart-toolbar__left">
+                        <span class="chart-title">{{ $ctrl.chartPreferences.defaultChartType === 'line' ? 'Line Chart' : 'Candlestick Chart' }} Terminal</span>
+                        <span class="badge badge--subtle">Daily OHLCV</span>
+                    </div>
+                    <div class="chart-toolbar__ranges">
+                        <button class="range-btn"
+                                ng-repeat="r in ['1M', '3M', '6M', '1Y', 'ALL']"
+                                ng-class="{ 'range-btn--active': $ctrl.selectedRange === r }"
+                                ng-click="$ctrl.setRange(r)">
+                            {{ r }}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Container where TradingView Lightweight Chart renders -->
+                <div id="tv-chart-container" class="chart-canvas-container"></div>
+                <p class="text-secondary text-xs mt-2" ng-if="$ctrl.rangeMessage" role="status">{{ $ctrl.rangeMessage }}</p>
+
+                <div class="chart-legend">
+                    <span class="legend-item" ng-if="$ctrl.chartPreferences.defaultChartType === 'candlestick'"><span class="legend-color legend-up"></span> Bullish Candle</span>
+                    <span class="legend-item" ng-if="$ctrl.chartPreferences.defaultChartType === 'candlestick'"><span class="legend-color legend-down"></span> Bearish Candle</span>
+                    <span class="legend-item" ng-if="$ctrl.chartPreferences.showVolume"><span class="legend-color legend-vol"></span> Volume Histogram</span>
+                    <span class="text-secondary text-xs ml-auto">Output size: compact by default (Alpha Vantage optimization)</span>
+                </div>
+            </div>
+
+            <!-- Key Quick Stats Grid -->
+            <div class="stats-grid mt-4">
+                <div class="stat-card card">
+                    <span class="stat-label">Market Capitalization</span>
+                    <span class="stat-value font-mono">{{ $ctrl.getCurrency() }} {{ ($ctrl.overview.MarketCapitalization || $ctrl.overview.marketCapitalization) | number }}</span>
+                </div>
+                <div class="stat-card card">
+                    <span class="stat-label">P/E Ratio (TTM)</span>
+                    <span class="stat-value font-mono">{{ $ctrl.overview.PERatio || $ctrl.overview.peRatio || 'Unavailable' }}</span>
+                </div>
+                <div class="stat-card card">
+                    <span class="stat-label">EPS (TTM)</span>
+                    <span class="stat-value font-mono">{{ $ctrl.overview.EPS || $ctrl.overview.eps || 'Unavailable' }}</span>
+                </div>
+                <div class="stat-card card">
+                    <span class="stat-label">52-Week Range</span>
+                    <span class="stat-value font-mono text-sm">
+                        {{ $ctrl.overview['52WeekLow'] || $ctrl.overview.week52Low || 'N/A' }} - {{ $ctrl.overview['52WeekHigh'] || $ctrl.overview.week52High || 'N/A' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Fundamentals Component -->
+        <div class="detail-content" ng-show="$ctrl.activeTab === 'fundamentals'">
+            <company-fundamentals symbol="$ctrl.symbol"></company-fundamentals>
+        </div>
+
+        <!-- TAB 3: Technical Analysis Component -->
+        <div class="detail-content" ng-show="$ctrl.activeTab === 'technical'">
+            <technical-analysis symbol="$ctrl.symbol" prices="$ctrl.timeSeries"></technical-analysis>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+# Byte-compiled / cached
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Java / Maven
+backend/target/
+*.class
+*.jar
+*.war
+*.log
+
+# Environment files
+.env
+backend/.env
+
+# OS
+Thumbs.db
+
+# Deployment output and local hosting state
+frontend/dist/
+.vercel/
+.env.*
+!.env.example

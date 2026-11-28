@@ -1,0 +1,185 @@
+<div class="comparison-view">
+    <div class="comparison-view__header flex-between">
+        <div>
+            <h2 class="section-title">Multi-Equity Comparison</h2>
+            <p class="section-subtitle">Side-by-side performance benchmarks, returns correlation and fundamentals matrix</p>
+        </div>
+
+        <!-- Add Symbol Input -->
+        <div class="comparison-input-bar">
+            <input type="text"
+                   class="search-form__input"
+                   placeholder="Add symbol (e.g. MBG.DEX, TSCO.LON)..."
+                   ng-model="$ctrl.symbolInput"
+                   ng-keyup="$event.keyCode === 13 && $ctrl.addSymbol()">
+            <button class="btn btn--primary btn--sm ml-2" ng-click="$ctrl.addSymbol()">+ Add</button>
+        </div>
+    </div>
+
+    <!-- Active Equities Chips -->
+    <div class="active-equities-bar card mb-4">
+        <span class="text-secondary text-xs mr-2">Comparing:</span>
+        <div class="active-chips">
+            <span class="symbol-chip symbol-chip--removable" ng-repeat="sym in $ctrl.symbols">
+                {{ sym }}
+                <button class="chip-remove-btn" ng-click="$ctrl.removeSymbol(sym)" title="Remove {{ sym }}"><span class="el-icon el-icon--close" aria-hidden="true"></span></button>
+            </span>
+        </div>
+        <div class="ml-auto text-xs text-muted">
+            Quick add:
+            <a href="javascript:void(0)" class="ml-1 text-accent" ng-click="$ctrl.addSymbol('IBM')">IBM</a> •
+            <a href="javascript:void(0)" class="ml-1 text-accent" ng-click="$ctrl.addSymbol('TSCO.LON')">TSCO.LON</a> •
+            <a href="javascript:void(0)" class="ml-1 text-accent" ng-click="$ctrl.addSymbol('SHOP.TRT')">SHOP.TRT</a> •
+            <a href="javascript:void(0)" class="ml-1 text-accent" ng-click="$ctrl.addSymbol('MBG.DEX')">MBG.DEX</a> •
+            <a href="javascript:void(0)" class="ml-1 text-accent" ng-click="$ctrl.addSymbol('RELIANCE.BSE')">RELIANCE.BSE</a>
+        </div>
+    </div>
+
+    <!-- Currency Note Alert -->
+    <div class="alert alert--info mb-4">
+        <span class="alert__icon"><span class="el-icon el-icon--currency" aria-hidden="true"></span></span>
+        <div class="alert__text">
+            <strong>Multi-Currency Handling:</strong> When comparing equities across international exchanges, monetary figures (Revenue, Net Income, Market Cap) are presented in their respective statutory reporting currencies. Returns are normalized as percentage changes for cross-border benchmarking.
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="p-8 text-center" ng-if="$ctrl.loading">
+        <div class="spinner"></div>
+        <p class="text-secondary mt-3">Computing comparative returns and compiling cross-market fundamentals...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="card p-6 text-center" ng-if="$ctrl.error && !$ctrl.loading">
+        <p class="text-negative">{{ $ctrl.error }}</p>
+    </div>
+
+    <div ng-if="!$ctrl.loading && !$ctrl.error && $ctrl.symbols.length > 0">
+        <!-- Comparative Performance Chart (Chart.js) -->
+        <div class="card mb-4 p-4">
+            <div class="card__header p-0 pb-3 flex-between">
+                <div>
+                    <h3 class="card__title">Normalized Cumulative Return Comparison (%)</h3>
+                    <p class="text-xs text-secondary">Historical return trajectory calculated via Python FastAPI quant model</p>
+                </div>
+                <span class="badge badge--subtle">Trailing 60 Days</span>
+            </div>
+            <div style="height: 320px; position: relative;">
+                <canvas id="comparison-chart-canvas"></canvas>
+            </div>
+        </div>
+
+        <!-- Comparative Fundamentals Matrix -->
+        <div class="card mb-4">
+            <div class="card__header">
+                <span class="card__icon"><span class="el-icon el-icon--compare" aria-hidden="true"></span></span>
+                <h3 class="card__title">Fundamentals & Valuation Matrix</h3>
+                <span class="badge badge--subtle ml-auto">Cross-Company Ratios</span>
+            </div>
+            <div class="card__body p-0 table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th class="text-right" ng-repeat="sym in $ctrl.symbols">
+                                <span class="font-mono text-accent font-bold">{{ sym }}</span>
+                                <div class="text-xs text-muted font-normal">
+                                    {{ $ctrl.stockData[sym].overview.Exchange || $ctrl.stockData[sym].overview.exchange || 'EX' }} •
+                                    {{ $ctrl.stockData[sym].overview.Currency || $ctrl.stockData[sym].overview.currency || 'USD' }}
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Company Profile -->
+                        <tr>
+                            <td class="font-bold">Company Name</td>
+                            <td class="text-right font-medium" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.stockData[sym].overview.Name || $ctrl.stockData[sym].overview.name || sym }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Country</td>
+                            <td class="text-right" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.stockData[sym].overview.Country || $ctrl.stockData[sym].overview.country || 'Global' }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Sector</td>
+                            <td class="text-right text-secondary" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.stockData[sym].overview.Sector || $ctrl.stockData[sym].overview.sector || 'N/A' }}
+                            </td>
+                        </tr>
+
+                        <!-- Valuation -->
+                        <tr class="highlight-row">
+                            <td class="font-bold">Market Capitalization</td>
+                            <td class="text-right font-mono font-bold text-accent" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.formatMoney($ctrl.stockData[sym].overview.MarketCapitalization || $ctrl.stockData[sym].overview.marketCapitalization, sym) }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">P/E Ratio (TTM)</td>
+                            <td class="text-right font-mono" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.displayVal($ctrl.stockData[sym].overview.PERatio || $ctrl.stockData[sym].overview.peRatio) }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">P/B Ratio</td>
+                            <td class="text-right font-mono" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.displayVal($ctrl.stockData[sym].overview.PriceToBookRatio || $ctrl.stockData[sym].overview.priceToBookRatio) }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">Diluted EPS</td>
+                            <td class="text-right font-mono font-bold" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.displayVal($ctrl.stockData[sym].overview.DilutedEPSTTM || $ctrl.stockData[sym].overview.eps) }}
+                            </td>
+                        </tr>
+
+                        <!-- Profitability & Performance -->
+                        <tr>
+                            <td class="font-bold">Return on Equity (ROE)</td>
+                            <td class="text-right font-mono text-positive" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.formatPercent($ctrl.stockData[sym].overview.ReturnOnEquityTTM || $ctrl.stockData[sym].overview.returnOnEquityTTM) }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">Profit Margin</td>
+                            <td class="text-right font-mono" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.formatPercent($ctrl.stockData[sym].overview.ProfitMargin || $ctrl.stockData[sym].overview.profitMargin) }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">Operating Margin</td>
+                            <td class="text-right font-mono" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.formatPercent($ctrl.stockData[sym].overview.OperatingMarginTTM || $ctrl.stockData[sym].overview.operatingMarginTTM) }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">Revenue (TTM)</td>
+                            <td class="text-right font-mono" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.formatMoney($ctrl.stockData[sym].overview.RevenueTTM || $ctrl.stockData[sym].overview.revenueTTM, sym) }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">Dividend Yield</td>
+                            <td class="text-right font-mono" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.formatPercent($ctrl.stockData[sym].overview.DividendYield || $ctrl.stockData[sym].overview.dividendYield) }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">Beta (Market Risk)</td>
+                            <td class="text-right font-mono text-warning" ng-repeat="sym in $ctrl.symbols">
+                                {{ $ctrl.displayVal($ctrl.stockData[sym].overview.Beta || $ctrl.stockData[sym].overview.beta) }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card__footer">
+                <small class="text-muted">Metrics derived from corporate filings via Alpha Vantage OVERVIEW. Missing data points are tagged as Unavailable.</small>
+            </div>
+        </div>
+    </div>
+</div>
