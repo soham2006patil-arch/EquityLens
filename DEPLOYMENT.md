@@ -1,10 +1,19 @@
 # Deploy EquityLens on Render and Vercel
 
-The frontend runs on Vercel. Render runs three services: Java backend, Python analytics, and Node gateway. MongoDB Atlas stores accounts and preferences. Nothing has been published automatically.
+The frontend runs on Vercel. Render runs three services: Java backend, Python analytics, and Node gateway. MongoDB Atlas stores accounts and preferences.
+
+## Current deployment (28 November 2026)
+
+- Website: https://equitylens-indol.vercel.app
+- Platform health: https://equitylens-indol.vercel.app/api/health/all
+- Render services: [backend](https://dashboard.render.com/web/srv-dc5ctvc9v7es73a3r6a0), [analytics](https://dashboard.render.com/web/srv-dc5ctvc9v7es73a3r69g), [gateway](https://dashboard.render.com/web/srv-dc5dis15efls73f4f010)
+- Source: https://github.com/soham2006patil-arch/EquityLens (`main`)
+
+The public website and platform health endpoint returned HTTP 200. The health response reported gateway, analytics, and backend UP; the backend reported MongoDB UP. IBM symbol search, the CSRF cookie, and unauthenticated account protection also responded as expected. Interactive browser and device checks remain to be done. The Render Blueprint has automatic infrastructure sync disabled, so changes to `render.yaml` require a manual Blueprint plan and approval. Code pushes still use each service's Git auto-deploy setting.
 
 ## 1. Put the project in a Git repository
 
-This workspace currently has no Git repository. Create one and push it to your Git provider before importing it into Render/Vercel. Include both package-lock.json files, render.yaml, and frontend/vercel.json. Do not commit .env files, node_modules, backend/target, or frontend/dist. Example environment files contain placeholders only.
+The repository is already on GitHub. For a new installation, create and push a Git repository before importing it into Render/Vercel. Include both package-lock.json files, render.yaml, and frontend/vercel.json. Do not commit .env files, node_modules, backend/target, or frontend/dist. Example environment files contain placeholders only.
 
 ## 2. Deploy Render services
 
@@ -30,7 +39,7 @@ Wait for each service's `/api/health` to return HTTP 200. The backend check incl
 
 ## 3. Deploy Vercel
 
-1. Replace `https://YOUR-GATEWAY.onrender.com` in `frontend/vercel.json` with the actual gateway HTTPS origin. Keep `/api/:path*` on the destination. Commit the change.
+1. Confirm the gateway origin in `frontend/vercel.json` matches the Render gateway service. Keep `/api/:path*` on the destination. Commit any change.
 2. Import the same repository into Vercel with **Root Directory: frontend** and **Framework Preset: Other**.
 3. Use Node **22.x**. The checked-in config sets install to `npm ci`, build to `npm run build`, and output to `dist`.
 4. Deploy, then set the gateway's `CORS_ORIGINS` to the assigned Vercel origin if it changed.
@@ -48,7 +57,7 @@ The UI uses hash routes (`/#/explorer`), so it does not need an all-path SPA rew
 - On an actual iPhone/Safari and Android/Chrome, verify menu opening/closing, search, chart gestures, horizontally scrolling tables/tabs, and login persistence. The page itself should not require sideways scrolling.
 - Test the same flows on laptop Chrome/Firefox/Safari as applicable. Confirm no missing assets or JavaScript errors in developer tools.
 
-Local checks completed during preparation: production frontend build; backend clean verification (18 tests); gateway mock-upstream integration tests (3 tests); analytics app import and four calculation smoke checks; JavaScript syntax and bundled asset checks. Automated visual browser QA was unavailable because the browser access host could not be reached. Hosted cookies, Atlas connectivity, Render container execution, and actual device rendering still require the above deployment checks.
+Local checks completed during preparation: production frontend build; backend clean verification (18 tests); gateway mock-upstream integration tests (3 tests); analytics app import and four calculation smoke checks; JavaScript syntax and bundled asset checks. Automated visual browser QA was unavailable because the browser access host could not be reached. Atlas connectivity and the hosted service health checks have since passed. Interactive registration, login, preferences, and actual device rendering still require the above checks.
 
 ## Local development
 
