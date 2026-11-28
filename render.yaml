@@ -3,6 +3,7 @@ services:
     name: equitylens-backend
     runtime: docker
     rootDir: backend
+    region: singapore
     plan: free
     healthCheckPath: /api/health
     envVars:
@@ -21,6 +22,7 @@ services:
     name: equitylens-analytics
     runtime: python
     rootDir: analytics
+    region: singapore
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
@@ -33,6 +35,7 @@ services:
     name: equitylens-gateway
     runtime: node
     rootDir: gateway
+    region: singapore
     plan: free
     buildCommand: npm ci --omit=dev
     startCommand: npm start
