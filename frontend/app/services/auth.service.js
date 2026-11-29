@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    angular.module('equityLens').factory('AuthService', ['$http', '$q', 'API_CONFIG', 'AppearanceService', 'SettingsService', function ($http, $q, API_CONFIG, AppearanceService, SettingsService) {
+    angular.module('equityLens').factory('AuthService', ['$http', '$q', '$timeout', 'API_CONFIG', 'AppearanceService', 'SettingsService', function ($http, $q, $timeout, API_CONFIG, AppearanceService, SettingsService) {
         var base = API_CONFIG.baseUrl + '/auth';
         var state = { user: null, ready: false, restorePromise: null };
         var csrfToken = null;
@@ -12,10 +12,19 @@
         service.isAuthenticated = function () { return !!service.user; };
 
         service.ensureCsrf = function () {
-            return $http.get(base + '/csrf').then(function (response) {
-                csrfToken = response.data && response.data.token;
-                return csrfToken;
-            });
+            function fetchToken(attempt) {
+                return $http.get(base + '/csrf').then(function (response) {
+                    csrfToken = response.data && response.data.token;
+                    return csrfToken;
+                }).catch(function (error) {
+                    // The free gateway can return 502 while it wakes from sleep.
+                    if (attempt < 3 && (error.status === 0 || error.status === 502 || error.status === 503)) {
+                        return $timeout(function () { return fetchToken(attempt + 1); }, [4000, 6000, 8000][attempt]);
+                    }
+                    return $q.reject(error);
+                });
+            }
+            return fetchToken(0);
         };
 
         function csrfHeaders() {

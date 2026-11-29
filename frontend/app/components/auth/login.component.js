@@ -33,7 +33,7 @@
         if (error.status === 0) return 'Cannot reach the authentication service. Make sure the backend and gateway are running, then reload this page.';
         if (error.status === 403) return 'The security check expired. Reload this page and try again.';
         if (error.status === 404) return 'The auth route was not found. Restart the EquityLens Gateway (Node.js), then reload this page.';
-        if (error.status === 502 || error.status === 503) return 'The authentication service or database is unavailable. Check the backend terminal and MongoDB connection.';
+        if (error.status === 502 || error.status === 503) return 'Sign-in is temporarily unavailable. Please try again in a moment.';
         return fallback + (error.status ? ' (HTTP ' + error.status + ')' : '');
     }
     LoginController.$inject = ['AuthService', 'SettingsService', '$location'];

@@ -16,7 +16,8 @@ router.use(async (req, res) => {
     try {
         const response = await fetch(target, {
             method: req.method,
-            signal: AbortSignal.timeout(15000),
+            // A free Render backend can take longer than 15 seconds to wake.
+            signal: AbortSignal.timeout(60000),
             headers,
             body: ['GET', 'HEAD'].includes(req.method) ? undefined : JSON.stringify(req.body || {})
         });
